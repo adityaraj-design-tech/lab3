@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiteHub — Restaurant Discovery &amp; Food Ordering</title>
+  <style>
+    /* Mobile-First Base Styles */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    /* 1. Flexbox Header & Navigation Bar */
+    .site-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.85rem clamp(1rem, 4vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+      font-weight: 700;
+      color: #ea580c;
+      text-decoration: none;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .nav-list a {
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-list a:hover,
+    .nav-list a:focus-visible {
+      background-color: #fff7ed;
+      color: #ea580c;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .order-btn {
+      background-color: #ea580c;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .order-btn:hover {
+      background-color: #c2410c;
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .page-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 2rem);
+    }
+
+    .hero {
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+    }
+
+    .hero p {
+      margin: 0;
+      color: #475569;
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+    }
+
+    /* Flexbox Category Filter Strip */
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .category-chip {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    /* 2. CSS Grid Restaurant Listing (Mobile-First: 1 Column) */
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(1rem, 2.5vw, 1.5rem);
+    }
+
+    /* Container Query Host */
+    .card-slot {
+      container-type: inline-size;
+      container-name: restaurant-slot;
+    }
+
+    .restaurant-card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: clamp(1rem, 2vw, 1.35rem);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .restaurant-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+      border-color: #fdba74;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .restaurant-card h2 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2vw, 1.25rem);
+    }
+
+    .rating {
+      background-color: #ecfdf5;
+      color: #047857;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .cuisine {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .menu-preview {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.875rem;
+      color: #475569;
+    }
+
+    .menu-link {
+      color: #ea580c;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .menu-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 3. Container Queries for Card Layout Adaptation */
+    @container restaurant-slot (min-width: 440px) {
+      .restaurant-card {
+        padding: 1.5rem;
+      }
+
+      .card-footer {
+        flex-wrap: nowrap;
+      }
+    }
+
+    /* Tablet Breakpoint (768px and up) */
+    @media (min-width: 768px) {
+      .site-header {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .restaurant-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Desktop Breakpoint (1024px and up) */
+    @media (min-width: 1024px) {
+      .restaurant-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .site-footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      margin-top: 2.5rem;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 0.9rem;
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="#" class="brand">BiteHub</a>
+    <nav aria-label="Main Navigation">
+      <ul class="nav-list">
+        <li><a href="#restaurants">Restaurants</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#menus">Popular Menus</a></li>
+        <li><a href="#offers">Offers</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="order-btn">Cart (0)</button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Discover Restaurants &amp; Order Fresh Meals</h1>
+      <p>Browse top-rated kitchens, explore food categories, and check available menus in real time.</p>
+    </section>
+
+    <section id="categories" aria-label="Food Categories">
+      <div class="categories">
+        <span class="category-chip">All</span>
+        <span class="category-chip">Biryani &amp; Bowls</span>
+        <span class="category-chip">Pizza &amp; Pasta</span>
+        <span class="category-chip">Burgers &amp; Wraps</span>
+        <span class="category-chip">South Indian</span>
+        <span class="category-chip">Desserts &amp; Cafe</span>
+      </div>
+    </section>
+
+    <section id="restaurants" aria-labelledby="restaurants-heading">
+      <h2 id="restaurants-heading">Featured Restaurants</h2>
+      <div class="restaurant-grid">
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Spice Route Kitchen</h2>
+                <span class="rating">4.6 ★</span>
+              </div>
+              <p class="cuisine">Hyderabadi · North Indian</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Chicken Dum Biryani, Paneer Tikka Masala, Garlic Naan</p>
+            </div>
+            <div class="card-footer">
+              <span>25–35 mins · ₹250 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Oven &amp; Basil</h2>
+                <span class="rating">4.5 ★</span>
+              </div>
+              <p class="cuisine">Wood-Fired Pizza · Italian</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Margherita Pizza, Truffle Alfredo Pasta, Garlic Bread</p>
+            </div>
+            <div class="card-footer">
+              <span>30–40 mins · ₹400 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Urban Grill &amp; Bun</h2>
+                <span class="rating">4.4 ★</span>
+              </div>
+              <p class="cuisine">Burgers · Fries · Shakes</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Crispy Smashed Burger, Peri-Peri Fries, Cold Coffee</p>
+            </div>
+            <div class="card-footer">
+              <span>20–30 mins · ₹300 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Dakshin Tiffin House</h2>
+                <span class="rating">4.8 ★</span>
+              </div>
+              <p class="cuisine">South Indian · Breakfast &amp; Meals</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Ghee Masala Dosa, Idli Vada Combo, Filter Coffee</p>
+            </div>
+            <div class="card-footer">
+              <span>15–25 mins · ₹180 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Wok &amp; Lantern</h2>
+                <span class="rating">4.3 ★</span>
+              </div>
+              <p class="cuisine">Asian · Noodles · Dim Sum</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Chilli Garlic Noodles, Veg Momos, Manchurian Bowl</p>
+            </div>
+            <div class="card-footer">
+              <span>25–35 mins · ₹350 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="card-slot">
+          <article class="restaurant-card">
+            <div>
+              <div class="card-top">
+                <h2>Sugar &amp; Crumb Bakery</h2>
+                <span class="rating">4.7 ★</span>
+              </div>
+              <p class="cuisine">Bakery · Desserts · Beverages</p>
+              <p class="menu-preview"><strong>Popular Menu:</strong> Chocolate Truffle Pastry, Croissant, Hazelnut Latte</p>
+            </div>
+            <div class="card-footer">
+              <span>20–30 mins · ₹280 for two</span>
+              <a href="#menus" class="menu-link">View Menu</a>
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 BiteHub Food Discovery &amp; Ordering Platform</p>
+  </footer>
+</body>
+</html>
